@@ -404,3 +404,179 @@ class TerminalClient:
             "warranty_status": warranty_status,
             "limiting_factor": limiting_factor,
         }
+
+    # ------------------------------------------------------------------
+    # Maintenance Plans (plan/task hierarchy)
+    # ------------------------------------------------------------------
+
+    def create_plan(self, customer_id: str, **plan_fields: Any) -> dict[str, Any]:
+        """Create a maintenance plan."""
+        body: dict[str, Any] = {"action": "create", "customer_id": customer_id}
+        body.update(plan_fields)
+        return self._post("plan", body)
+
+    def list_plans(self, customer_id: str) -> list[dict[str, Any]]:
+        """List maintenance plans for a customer."""
+        result = self._post("plan", {"action": "list", "customer_id": customer_id})
+        return result.get("plans", [])
+
+    def get_plan(self, customer_id: str, plan_id: str) -> dict[str, Any] | None:
+        """Get a maintenance plan by ID. Returns None if not found."""
+        result = self._post("plan", {
+            "action": "get",
+            "customer_id": customer_id,
+            "plan_id": plan_id,
+        })
+        if result.get("statusCode") == 404:
+            return None
+        return result
+
+    def update_plan(self, customer_id: str, plan_id: str, **updates: Any) -> dict[str, Any]:
+        """Update a maintenance plan."""
+        body: dict[str, Any] = {
+            "action": "update",
+            "customer_id": customer_id,
+            "plan_id": plan_id,
+        }
+        body.update(updates)
+        return self._post("plan", body)
+
+    def add_task_to_plan(
+        self, customer_id: str, plan_id: str, **task_fields: Any
+    ) -> dict[str, Any]:
+        """Add a task to a maintenance plan."""
+        body: dict[str, Any] = {
+            "action": "add_task",
+            "customer_id": customer_id,
+            "plan_id": plan_id,
+        }
+        body.update(task_fields)
+        return self._post("plan", body)
+
+    def remove_task_from_plan(
+        self, customer_id: str, plan_id: str, task_id: str
+    ) -> dict[str, Any]:
+        """Remove a task from a maintenance plan."""
+        return self._post("plan", {
+            "action": "remove_task",
+            "customer_id": customer_id,
+            "plan_id": plan_id,
+            "task_id": task_id,
+        })
+
+    # ------------------------------------------------------------------
+    # Bill of Materials
+    # ------------------------------------------------------------------
+
+    def build_bom(
+        self, customer_id: str, asset_id: str, schedule_id: str | None = None
+    ) -> dict[str, Any]:
+        """Build a BOM for an asset (optionally within a schedule)."""
+        body: dict[str, Any] = {
+            "action": "build",
+            "customer_id": customer_id,
+            "asset_id": asset_id,
+        }
+        if schedule_id is not None:
+            body["schedule_id"] = schedule_id
+        return self._post("bom", body)
+
+    def list_boms(self, customer_id: str) -> list[dict[str, Any]]:
+        """List BOMs for a customer."""
+        result = self._post("bom", {"action": "list", "customer_id": customer_id})
+        return result.get("boms", [])
+
+    # ------------------------------------------------------------------
+    # Work Orders
+    # ------------------------------------------------------------------
+
+    def create_order(
+        self, customer_id: str, asset_id: str, bom_id: str
+    ) -> dict[str, Any]:
+        """Create a work order for an asset (via a BOM)."""
+        return self._post("order", {
+            "action": "create",
+            "customer_id": customer_id,
+            "asset_id": asset_id,
+            "bom_id": bom_id,
+        })
+
+    def list_orders(self, customer_id: str) -> list[dict[str, Any]]:
+        """List work orders for a customer."""
+        result = self._post("order", {"action": "list", "customer_id": customer_id})
+        return result.get("orders", [])
+
+    # ------------------------------------------------------------------
+    # Job Tracking
+    # ------------------------------------------------------------------
+
+    def subscribe_tracking(self, customer_id: str, job_id: str) -> dict[str, Any]:
+        """Subscribe to a job's tracking updates."""
+        return self._post("track", {
+            "action": "subscribe",
+            "customer_id": customer_id,
+            "job_id": job_id,
+        })
+
+    def list_tracking(self, customer_id: str) -> list[dict[str, Any]]:
+        """List tracking subscriptions for a customer."""
+        result = self._post("track", {"action": "list", "customer_id": customer_id})
+        return result.get("tracking", [])
+
+    # ------------------------------------------------------------------
+    # Device Registry
+    # ------------------------------------------------------------------
+
+    def list_device_registry(self, site_id: str) -> dict[str, Any]:
+        """List the device registry for a site."""
+        result = self._post("device-registry", {"action": "list", "site_id": site_id})
+        return result.get("registry") or {}
+
+    def register_device(self, site_id: str, device: dict[str, Any]) -> dict[str, Any]:
+        """Register a device in the site registry."""
+        return self._post("device-registry", {
+            "action": "register",
+            "site_id": site_id,
+            "device": device,
+        })
+
+    def remove_device(self, site_id: str, device_id: str) -> dict[str, Any]:
+        """Remove a device from the site registry."""
+        return self._post("device-registry", {
+            "action": "remove",
+            "site_id": site_id,
+            "device_id": device_id,
+        })
+
+    # ------------------------------------------------------------------
+    # Forecast On-Demand, Status, and Schedule
+    # ------------------------------------------------------------------
+
+    def run_forecast_on_demand(self, site_id: str) -> dict[str, Any]:
+        """Start an on-demand site-level forecast (async; poll status)."""
+        return self._post("forecast-run", {"site_id": site_id})
+
+    def get_forecast_status(self, site_id: str) -> dict[str, Any]:
+        """Get the latest forecast for a site (for polling)."""
+        return self._post("forecast-status", {"site_id": site_id})
+
+    def enable_forecast_schedule(self, customer_id: str) -> dict[str, Any]:
+        """Enable the forecast schedule for a customer."""
+        return self._post("forecast-schedule", {
+            "action": "enable",
+            "customer_id": customer_id,
+        })
+
+    def disable_forecast_schedule(self, customer_id: str) -> dict[str, Any]:
+        """Disable the forecast schedule for a customer."""
+        return self._post("forecast-schedule", {
+            "action": "disable",
+            "customer_id": customer_id,
+        })
+
+    def get_forecast_schedule_status(self, customer_id: str) -> dict[str, Any]:
+        """Get the forecast schedule status for a customer."""
+        return self._post("forecast-schedule", {
+            "action": "status",
+            "customer_id": customer_id,
+        })
