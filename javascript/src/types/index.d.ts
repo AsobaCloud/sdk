@@ -129,14 +129,22 @@ export interface PvInsightAnalysisParams {
   job_id?: string;
 }
 
+export interface PvInsightEconomicExposure {
+  status: string;
+  amount: number | null;
+  currency?: string;
+}
+
+export interface PvInsightIncidentDossier {
+  reference_type: string;
+  cumulative_deficit_kwh: number;
+  economic_exposure: PvInsightEconomicExposure;
+}
+
 export interface PvInsightAnalysisResponse {
-  detection: Record<string, any>;
-  llm_analysis: {
-    status: string;
-    recommendation?: string;
-    [key: string]: any;
-  };
   [key: string]: any;
+  llm_analysis: Record<string, any> | null;
+  incident_dossier?: PvInsightIncidentDossier;
 }
 
 export interface PvInsightHealthResponse {
@@ -344,6 +352,7 @@ export class TerminalClient {
   runDetection(params: DetectionParams): Promise<any>;
   listDetections(params: { customer_id: string }): Promise<any>;
   runPvInsightSynthesis(params: PvInsightSynthesisParams): Promise<any>;
+  getPvInsightStatus(params: { job_id: string }): Promise<any>;
   runDiagnostics(params: DiagnosticParams): Promise<any>;
   listDiagnostics(params: { customer_id: string }): Promise<any>;
   createSchedule(params: any): Promise<any>;

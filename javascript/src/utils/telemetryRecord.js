@@ -1,7 +1,7 @@
 const { ValidationError } = require('./errors');
 
 const REQUIRED_FIELDS = ['asset_id', 'site_id', 'timestamp', 'power', 'kWh', 'inverter_state', 'run_state'];
-const OPTIONAL_FIELDS = ['asset_ts', 'kVArh', 'kVA', 'PF', 'temperature', 'error_code', 'error_type'];
+const OPTIONAL_FIELDS = ['asset_ts', 'kVArh', 'kVA', 'PF', 'temperature', 'soc', 'soh', 'bms_status', 'dispatch_mode', 'error_code', 'error_type'];
 const STRIP_FIELDS = new Set(['expires_at']);
 
 function parseTelemetryRecord(data) {

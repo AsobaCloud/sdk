@@ -261,6 +261,21 @@ class TerminalClient {
   }
 
   /**
+   * Poll a Terminal pv-insight synthesis job status by job_id.
+   * @param {Object} params - Parameters
+   * @param {string} params.job_id - Job ID
+   * @returns {Promise<Object>} running, completed (with detection/llm_analysis) or failed (with error) job outcome
+   */
+  async getPvInsightStatus({ job_id }) {
+    validateRequired({ job_id }, ['job_id']);
+    return this.client.post(
+      `${this.endpoint}/detect`,
+      { action: 'pv-insight-status', job_id },
+      { signRequest: !this.config.isEdge() }
+    );
+  }
+
+  /**
    * Get Model Observatory data (promoted production model and challenger metrics).
    * @param {Object} params - Parameters
    * @param {string} params.customer_id - Customer ID

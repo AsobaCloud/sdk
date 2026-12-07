@@ -944,6 +944,8 @@ interpolated = client.interpolation.interpolate(
 | `streamInverter` / `stream_inverter` | Stream live data from a single inverter |
 | `streamSite` / `stream_site` | Stream live data from all inverters at a site |
 
+Records may include optional battery fields (`soc`, `soh`, `bms_status`, `dispatch_mode`) when supplied by the endpoint; the SDKs preserve them (including zero values) and do not infer a battery mode.
+
 ### OODA Terminal Alert & Battery Methods
 | Method | Description |
 |--------|-------------|
@@ -965,6 +967,7 @@ interpolated = client.interpolation.interpolate(
 || `listActivities` / `list_activities` | List recent activities |
 || `getMLModels` / `get_ml_models` | Get registered ML models |
 || `getNowcastData` / `get_nowcast_data` | Get current site metrics |
+|| `getPvInsightStatus` / `get_pv_insight_status` | Poll a pv-insight synthesis job by job_id (running/completed/failed) |
 
 ### Energy Analyst Methods
 || Method | Description |

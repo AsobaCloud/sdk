@@ -171,6 +171,13 @@ class TerminalClient:
             "user_query": user_query,
         })
 
+    def get_pv_insight_status(self, job_id: str) -> dict[str, Any]:
+        """Poll a Terminal pv-insight synthesis job status by job_id."""
+        return self._post("detect", {
+            "action": "pv-insight-status",
+            "job_id": job_id,
+        })
+
     def get_model_observatory(
         self,
         customer_id: str,

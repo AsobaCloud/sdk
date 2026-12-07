@@ -15,7 +15,7 @@ REQUIRED_FIELDS = [
     "inverter_state",
     "run_state",
 ]
-OPTIONAL_FIELDS = ["asset_ts", "kVArh", "kVA", "PF", "temperature", "soc", "soh", "error_code", "error_type"]
+OPTIONAL_FIELDS = ["asset_ts", "kVArh", "kVA", "PF", "temperature", "soc", "soh", "bms_status", "dispatch_mode", "error_code", "error_type"]
 STRIP_FIELDS = {"expires_at"}
 
 
@@ -35,6 +35,8 @@ class TelemetryRecord:
     temperature: float | None = None
     soc: float | None = None
     soh: float | None = None
+    bms_status: int | None = None
+    dispatch_mode: str | None = None
     error_code: str | None = None
     error_type: str | None = None
     cursor: str | None = None  # populated by the client, not from DynamoDB

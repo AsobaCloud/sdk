@@ -240,6 +240,8 @@ try {
 | `streamInverter(params)` | Stream live data from one inverter |
 | `streamSite(params)` | Stream live data from all inverters at a site |
 
+Records may include optional battery fields (`soc`, `soh`, `bms_status`, `dispatch_mode`) when supplied by the endpoint; the SDKs preserve them (including zero values) and do not infer a battery mode.
+
 ### OODA Terminal Alerts
 
 | Method | Description |
