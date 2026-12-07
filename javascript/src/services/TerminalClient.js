@@ -664,6 +664,226 @@ class TerminalClient {
       { signRequest: !this.config.isEdge() }
     );
   }
+
+  /**
+   * Create a maintenance plan
+   * @param {Object} params - Plan parameters
+   * @param {string} params.customer_id - Customer ID
+   * @param {Object} params.planData - Plan fields (title, status, priority, etc.)
+   */
+  async createPlan({ customer_id, ...planFields }) {
+    validateCustomerId(customer_id);
+
+    return this.client.post(
+      `${this.endpoint}/plan`,
+      { action: 'create', customer_id, ...planFields },
+      { signRequest: !this.config.isEdge() }
+    );
+  }
+
+  /**
+   * List maintenance plans for a customer
+   * @param {Object} params - Parameters
+   * @param {string} params.customer_id - Customer ID
+   */
+  async listPlans({ customer_id }) {
+    validateCustomerId(customer_id);
+
+    return this.client.post(
+      `${this.endpoint}/plan`,
+      { action: 'list', customer_id },
+      { signRequest: !this.config.isEdge() }
+    );
+  }
+
+  /**
+   * Get a maintenance plan by ID
+   * @param {Object} params - Parameters
+   * @param {string} params.customer_id - Customer ID
+   * @param {string} params.plan_id - Plan ID
+   */
+  async getPlan({ customer_id, plan_id }) {
+    validateCustomerId(customer_id);
+
+    return this.client.post(
+      `${this.endpoint}/plan`,
+      { action: 'get', customer_id, plan_id },
+      { signRequest: !this.config.isEdge() }
+    );
+  }
+
+  /**
+   * Update a maintenance plan
+   * @param {Object} params - Parameters
+   * @param {string} params.customer_id - Customer ID
+   * @param {string} params.plan_id - Plan ID
+   * @param {Object} params.updates - Plan fields to update
+   */
+  async updatePlan({ customer_id, plan_id, ...updates }) {
+    validateCustomerId(customer_id);
+
+    return this.client.post(
+      `${this.endpoint}/plan`,
+      { action: 'update', customer_id, plan_id, ...updates },
+      { signRequest: !this.config.isEdge() }
+    );
+  }
+
+  /**
+   * Add a task to a maintenance plan
+   * @param {Object} params - Parameters
+   * @param {string} params.customer_id - Customer ID
+   * @param {string} params.plan_id - Plan ID
+   * @param {Object} params.taskFields - Task fields
+   */
+  async addTaskToPlan({ customer_id, plan_id, ...taskFields }) {
+    validateCustomerId(customer_id);
+
+    return this.client.post(
+      `${this.endpoint}/plan`,
+      { action: 'add_task', customer_id, plan_id, ...taskFields },
+      { signRequest: !this.config.isEdge() }
+    );
+  }
+
+  /**
+   * Remove a task from a maintenance plan
+   * @param {Object} params - Parameters
+   * @param {string} params.customer_id - Customer ID
+   * @param {string} params.plan_id - Plan ID
+   * @param {string} params.task_id - Task ID
+   */
+  async removeTaskFromPlan({ customer_id, plan_id, task_id }) {
+    validateCustomerId(customer_id);
+
+    return this.client.post(
+      `${this.endpoint}/plan`,
+      { action: 'remove_task', customer_id, plan_id, task_id },
+      { signRequest: !this.config.isEdge() }
+    );
+  }
+
+  /**
+   * List the device registry for a site
+   * @param {Object} params - Parameters
+   * @param {string} params.site_id - Site ID
+   */
+  async listDeviceRegistry({ site_id }) {
+    if (!site_id) { throw new Error('site_id is required'); }
+
+    return this.client.post(
+      `${this.endpoint}/device-registry`,
+      { action: 'list', site_id },
+      { signRequest: !this.config.isEdge() }
+    );
+  }
+
+  /**
+   * Register a device in the site registry
+   * @param {Object} params - Parameters
+   * @param {string} params.site_id - Site ID
+   * @param {Object} params.device - Device object
+   */
+  async registerDevice({ site_id, device }) {
+    if (!site_id || !device) { throw new Error('site_id and device are required'); }
+
+    return this.client.post(
+      `${this.endpoint}/device-registry`,
+      { action: 'register', site_id, device },
+      { signRequest: !this.config.isEdge() }
+    );
+  }
+
+  /**
+   * Remove a device from the site registry
+   * @param {Object} params - Parameters
+   * @param {string} params.site_id - Site ID
+   * @param {string} params.device_id - Device ID
+   */
+  async removeDevice({ site_id, device_id }) {
+    if (!site_id || !device_id) { throw new Error('site_id and device_id are required'); }
+
+    return this.client.post(
+      `${this.endpoint}/device-registry`,
+      { action: 'remove', site_id, device_id },
+      { signRequest: !this.config.isEdge() }
+    );
+  }
+
+  /**
+   * Start an on-demand site-level forecast (async; poll status)
+   * @param {Object} params - Parameters
+   * @param {string} params.site_id - Site ID
+   */
+  async runForecastOnDemand({ site_id }) {
+    if (!site_id) { throw new Error('site_id is required'); }
+
+    return this.client.post(
+      `${this.endpoint}/forecast-run`,
+      { site_id },
+      { signRequest: !this.config.isEdge() }
+    );
+  }
+
+  /**
+   * Get the latest forecast for a site (for polling)
+   * @param {Object} params - Parameters
+   * @param {string} params.site_id - Site ID
+   */
+  async getForecastStatus({ site_id }) {
+    if (!site_id) { throw new Error('site_id is required'); }
+
+    return this.client.post(
+      `${this.endpoint}/forecast-status`,
+      { site_id },
+      { signRequest: !this.config.isEdge() }
+    );
+  }
+
+  /**
+   * Enable the forecast schedule for a customer
+   * @param {Object} params - Parameters
+   * @param {string} params.customer_id - Customer ID
+   */
+  async enableForecastSchedule({ customer_id }) {
+    validateCustomerId(customer_id);
+
+    return this.client.post(
+      `${this.endpoint}/forecast-schedule`,
+      { action: 'enable', customer_id },
+      { signRequest: !this.config.isEdge() }
+    );
+  }
+
+  /**
+   * Disable the forecast schedule for a customer
+   * @param {Object} params - Parameters
+   * @param {string} params.customer_id - Customer ID
+   */
+  async disableForecastSchedule({ customer_id }) {
+    validateCustomerId(customer_id);
+
+    return this.client.post(
+      `${this.endpoint}/forecast-schedule`,
+      { action: 'disable', customer_id },
+      { signRequest: !this.config.isEdge() }
+    );
+  }
+
+  /**
+   * Get the forecast schedule status for a customer
+   * @param {Object} params - Parameters
+   * @param {string} params.customer_id - Customer ID
+   */
+  async getForecastScheduleStatus({ customer_id }) {
+    validateCustomerId(customer_id);
+
+    return this.client.post(
+      `${this.endpoint}/forecast-schedule`,
+      { action: 'status', customer_id },
+      { signRequest: !this.config.isEdge() }
+    );
+  }
 }
 
 module.exports = TerminalClient;
