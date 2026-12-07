@@ -169,7 +169,7 @@ class OnaSDK {
    * @returns {string} SDK version
    */
   static getVersion() {
-    return '2.1.0';
+    return '2.2.0';
   }
 }
 
