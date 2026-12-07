@@ -21,6 +21,8 @@ const PvInsightClient = require('./services/PvInsightClient');
 const { InverterTelemetryClient } = require('./services/InverterTelemetryClient');
 const { OodaTerminalClient } = require('./services/OodaTerminalClient');
 const { FreemiumForecastClient } = require('./services/FreemiumForecastClient');
+const GapDetectionClient = require('./services/GapDetectionClient');
+const GlobalTrainingClient = require('./services/GlobalTrainingClient');
 
 // Utilities
 const errors = require('./utils/errors');
@@ -145,6 +147,18 @@ class OnaSDK {
      * @type {FreemiumForecastClient}
      */
     this.freemiumForecast = new FreemiumForecastClient(this.config);
+
+    /**
+     * Gap Detection client
+     * @type {GapDetectionClient}
+     */
+    this.gapDetection = new GapDetectionClient(this.httpClient, this.config);
+
+    /**
+     * Global Training client
+     * @type {GlobalTrainingClient}
+     */
+    this.globalTraining = new GlobalTrainingClient(this.httpClient, this.config);
   }
 
   /**
