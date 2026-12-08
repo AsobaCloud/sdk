@@ -23,6 +23,11 @@ const { OodaTerminalClient } = require('./services/OodaTerminalClient');
 const { FreemiumForecastClient } = require('./services/FreemiumForecastClient');
 const GapDetectionClient = require('./services/GapDetectionClient');
 const GlobalTrainingClient = require('./services/GlobalTrainingClient');
+const AnomalyClient = require('./services/AnomalyClient');
+const AssetIntelligenceClient = require('./services/AssetIntelligenceClient');
+const SolarResourceClient = require('./services/SolarResourceClient');
+const StandardizationClient = require('./services/StandardizationClient');
+const ListHuaweiCustomersClient = require('./services/ListHuaweiCustomersClient');
 
 // Utilities
 const errors = require('./utils/errors');
@@ -159,6 +164,36 @@ class OnaSDK {
      * @type {GlobalTrainingClient}
      */
     this.globalTraining = new GlobalTrainingClient(this.httpClient, this.config);
+
+    /**
+     * Anomaly service client
+     * @type {AnomalyClient}
+     */
+    this.anomaly = new AnomalyClient(this.httpClient, this.config);
+
+    /**
+     * Asset Intelligence service client
+     * @type {AssetIntelligenceClient}
+     */
+    this.assetIntelligence = new AssetIntelligenceClient(this.httpClient, this.config);
+
+    /**
+     * Solar Resource service client
+     * @type {SolarResourceClient}
+     */
+    this.solarResource = new SolarResourceClient(this.httpClient, this.config);
+
+    /**
+     * Standardization service client
+     * @type {StandardizationClient}
+     */
+    this.standardization = new StandardizationClient(this.httpClient, this.config);
+
+    /**
+     * List Huawei Customers service client
+     * @type {ListHuaweiCustomersClient}
+     */
+    this.listHuaweiCustomers = new ListHuaweiCustomersClient(this.httpClient, this.config);
   }
 
   /**
