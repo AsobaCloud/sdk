@@ -28,6 +28,7 @@ const AssetIntelligenceClient = require('./services/AssetIntelligenceClient');
 const SolarResourceClient = require('./services/SolarResourceClient');
 const StandardizationClient = require('./services/StandardizationClient');
 const ListHuaweiCustomersClient = require('./services/ListHuaweiCustomersClient');
+const AIServicesClient = require('./services/AIServicesClient');
 
 // Utilities
 const errors = require('./utils/errors');
@@ -194,6 +195,12 @@ class OnaSDK {
      * @type {ListHuaweiCustomersClient}
      */
     this.listHuaweiCustomers = new ListHuaweiCustomersClient(this.httpClient, this.config);
+
+    /**
+     * Operator-managed AI/ML service configuration client
+     * @type {AIServicesClient}
+     */
+    this.aiServices = new AIServicesClient(this.httpClient, this.config);
   }
 
   /**

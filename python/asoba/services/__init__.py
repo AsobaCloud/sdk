@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from .ai_services import AIServicesClient
 from .anomaly import AnomalyClient
 from .asset_intelligence import AssetIntelligenceClient
 from .auth import AuthClient
@@ -22,6 +23,7 @@ from .training import TrainingClient
 from .weather import WeatherClient
 
 __all__ = [
+    "AIServicesClient",
     "AnomalyClient",
     "AssetIntelligenceClient",
     "AuthClient",

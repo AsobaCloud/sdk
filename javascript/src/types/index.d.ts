@@ -25,6 +25,7 @@ export interface Endpoints {
   weather?: string;
   partnerApi?: string;
   pvinsight?: string;
+  aiServices?: string;
 }
 
 export interface SDKOptions {
@@ -431,6 +432,14 @@ export class HuaweiClient {
   getRealTimeData(payload: any): Promise<any>;
 }
 
+export class AIServicesClient {
+  list(): Promise<any>;
+  get(service: string): Promise<any>;
+  upsert(service: string, params: { endpoint: string; api_key?: string; extra_args?: Record<string, any> }): Promise<any>;
+  apply(service: string): Promise<any>;
+  listModels(service: string): Promise<any>;
+}
+
 // Main SDK class
 export class OnaSDK {
   constructor(options?: SDKOptions);
@@ -440,6 +449,7 @@ export class OnaSDK {
   /** @deprecated Use pvInsight (PvInsightClient) for PV O&M anomaly synthesis. */
   energyAnalyst: EnergyAnalystClient;
   pvInsight: PvInsightClient;
+  aiServices: AIServicesClient;
   edgeRegistry: EdgeDeviceRegistryClient;
   dataIngestion: DataIngestionClient;
   interpolation: InterpolationClient;

@@ -378,6 +378,50 @@ class TerminalClient {
   }
 
   /**
+   * Approve a maintenance plan
+   * @param {Object} params - Parameters
+   * @param {string} params.customer_id - Customer ID
+   * @param {string} params.plan_id - Plan ID
+   * @returns {Promise<Object>} Approval confirmation
+   */
+  async approvePlan({ customer_id, plan_id }) {
+    validateCustomerId(customer_id);
+    if (!plan_id) { throw new Error('plan_id is required'); }
+
+    return this.client.post(
+      `${this.endpoint}/schedule`,
+      {
+        action: 'approve',
+        customer_id,
+        plan_id
+      },
+      { signRequest: !this.config.isEdge() }
+    );
+  }
+
+  /**
+   * Reject a maintenance plan
+   * @param {Object} params - Parameters
+   * @param {string} params.customer_id - Customer ID
+   * @param {string} params.plan_id - Plan ID
+   * @returns {Promise<Object>} Rejection confirmation
+   */
+  async rejectPlan({ customer_id, plan_id }) {
+    validateCustomerId(customer_id);
+    if (!plan_id) { throw new Error('plan_id is required'); }
+
+    return this.client.post(
+      `${this.endpoint}/schedule`,
+      {
+        action: 'reject',
+        customer_id,
+        plan_id
+      },
+      { signRequest: !this.config.isEdge() }
+    );
+  }
+
+  /**
    * Build a Bill of Materials (Act phase)
    * @param {Object} params - BOM parameters
    * @param {string} params.customer_id - Customer ID
@@ -415,6 +459,53 @@ class TerminalClient {
       {
         action: 'list',
         customer_id
+      },
+      { signRequest: !this.config.isEdge() }
+    );
+  }
+
+  /**
+   * Add an item to the customer's working BOM
+   * @param {Object} params - Parameters
+   * @param {string} params.customer_id - Customer ID
+   * @param {string} params.sku - Part SKU
+   * @param {number} [params.qty=1] - Quantity
+   * @returns {Promise<Object>} Updated BOM parts
+   */
+  async addBOMItem({ customer_id, sku, qty = 1, ...extra }) {
+    validateCustomerId(customer_id);
+    if (!sku) { throw new Error('sku is required'); }
+
+    return this.client.post(
+      `${this.endpoint}/bom`,
+      {
+        action: 'add',
+        customer_id,
+        sku,
+        qty,
+        ...extra
+      },
+      { signRequest: !this.config.isEdge() }
+    );
+  }
+
+  /**
+   * Remove an item from the customer's working BOM
+   * @param {Object} params - Parameters
+   * @param {string} params.customer_id - Customer ID
+   * @param {string} params.sku - Part SKU
+   * @returns {Promise<Object>} Updated BOM parts
+   */
+  async removeBOMItem({ customer_id, sku }) {
+    validateCustomerId(customer_id);
+    if (!sku) { throw new Error('sku is required'); }
+
+    return this.client.post(
+      `${this.endpoint}/bom`,
+      {
+        action: 'remove',
+        customer_id,
+        sku
       },
       { signRequest: !this.config.isEdge() }
     );
@@ -576,6 +667,28 @@ class TerminalClient {
       `${this.endpoint}/telemetry`,
       {
         action: 'site-summary',
+        site_id
+      },
+      { signRequest: !this.config.isEdge() }
+    );
+  }
+
+  /**
+   * Get Energy Asset Recovery (EAR) report and root-cause split for a site
+   * @param {Object} params - Parameters
+   * @param {string} params.customer_id - Customer ID
+   * @param {string} params.site_id - Site ID
+   * @returns {Promise<Object>} EAR report data
+   */
+  async getEarReport({ customer_id, site_id }) {
+    validateCustomerId(customer_id);
+    if (!site_id) { throw new Error('site_id is required'); }
+
+    return this.client.post(
+      `${this.endpoint}/telemetry`,
+      {
+        action: 'ear-report',
+        customer_id,
         site_id
       },
       { signRequest: !this.config.isEdge() }
@@ -881,6 +994,40 @@ class TerminalClient {
     return this.client.post(
       `${this.endpoint}/forecast-schedule`,
       { action: 'status', customer_id },
+      { signRequest: !this.config.isEdge() }
+    );
+  }
+
+  /**
+   * Update site commercial-arrangement and topology metadata
+   * @param {Object} params - Site configuration parameters
+   * @param {string} params.customer_id - Customer ID
+   * @param {string} [params.commercial_arrangement] - Commercial arrangement type
+   * @param {number} [params.export_limit_kw] - Export limit in kW
+   * @param {number} [params.load_kw] - Site load in kW
+   * @param {Object} [params.dispatch] - Dispatch configuration
+   * @returns {Promise<Object>} Updated site configuration
+   */
+  async updateSiteConfig({ customer_id, commercial_arrangement, export_limit_kw, load_kw, dispatch }) {
+    validateCustomerId(customer_id);
+
+    const body = { action: 'update_site', customer_id };
+    if (commercial_arrangement !== undefined && commercial_arrangement !== null) {
+      body.commercial_arrangement = commercial_arrangement;
+    }
+    if (export_limit_kw !== undefined && export_limit_kw !== null) {
+      body.export_limit_kw = export_limit_kw;
+    }
+    if (load_kw !== undefined && load_kw !== null) {
+      body.load_kw = load_kw;
+    }
+    if (dispatch !== undefined && dispatch !== null) {
+      body.dispatch = dispatch;
+    }
+
+    return this.client.post(
+      `${this.endpoint}/site-config`,
+      body,
       { signRequest: !this.config.isEdge() }
     );
   }

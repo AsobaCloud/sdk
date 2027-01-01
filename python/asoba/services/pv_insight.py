@@ -38,6 +38,7 @@ class PVInsightClient(BaseServiceClient):
         top_n: int = 5,
         min_severity: str = "minor",
         job_id: str | None = None,
+        user_query: str | None = None,
     ) -> dict[str, Any]:
         """Analyze a JEPA anomaly detection and generate grounded O&M recommendations.
 
@@ -46,6 +47,7 @@ class PVInsightClient(BaseServiceClient):
             top_n: Number of retrieved knowledge chunks to consider.
             min_severity: Minimum severity threshold to trigger synthesis ("minor", "moderate", "critical").
             job_id: Optional async job ID for control-plane write-back.
+            user_query: Optional free-form operator question for direct synthesis.
 
         Returns:
             Detection payload enriched with llm_analysis.
@@ -61,6 +63,8 @@ class PVInsightClient(BaseServiceClient):
         }
         if job_id is not None:
             payload["job_id"] = job_id
+        if user_query is not None:
+            payload["user_query"] = user_query
 
         try:
             response = requests.post(

@@ -243,6 +243,22 @@ class TerminalClient:
         result = self._post("schedule", {"action": "list", "customer_id": customer_id})
         return result.get("schedules", [])
 
+    def approve_plan(self, customer_id: str, plan_id: str) -> dict[str, Any]:
+        """Approve a maintenance plan."""
+        return self._post("schedule", {
+            "action": "approve",
+            "customer_id": customer_id,
+            "plan_id": plan_id,
+        })
+
+    def reject_plan(self, customer_id: str, plan_id: str) -> dict[str, Any]:
+        """Reject a maintenance plan."""
+        return self._post("schedule", {
+            "action": "reject",
+            "customer_id": customer_id,
+            "plan_id": plan_id,
+        })
+
     # ------------------------------------------------------------------
     # Issues Management
     # ------------------------------------------------------------------
@@ -315,6 +331,14 @@ class TerminalClient:
         """Get high-level site summary with KPIs and asset intelligence data."""
         result = self._post("telemetry", {"action": "site-summary", "site_id": site_id})
         return result.get("summary", {})
+
+    def get_ear_report(self, customer_id: str, site_id: str) -> dict[str, Any]:
+        """Get Energy Asset Recovery (EAR) report and root-cause split for a site."""
+        return self._post("telemetry", {
+            "action": "ear-report",
+            "customer_id": customer_id,
+            "site_id": site_id,
+        })
 
     def get_nowcast_data(
         self,
@@ -486,6 +510,26 @@ class TerminalClient:
         result = self._post("bom", {"action": "list", "customer_id": customer_id})
         return result.get("boms", [])
 
+    def add_bom_item(
+        self, customer_id: str, sku: str, qty: int = 1, **extra: Any
+    ) -> dict[str, Any]:
+        """Add an item to the customer's working BOM."""
+        return self._post("bom", {
+            "action": "add",
+            "customer_id": customer_id,
+            "sku": sku,
+            "qty": qty,
+            **extra,
+        })
+
+    def remove_bom_item(self, customer_id: str, sku: str) -> dict[str, Any]:
+        """Remove an item from the customer's working BOM."""
+        return self._post("bom", {
+            "action": "remove",
+            "customer_id": customer_id,
+            "sku": sku,
+        })
+
     # ------------------------------------------------------------------
     # Work Orders
     # ------------------------------------------------------------------
@@ -580,3 +624,30 @@ class TerminalClient:
             "action": "status",
             "customer_id": customer_id,
         })
+
+    # ------------------------------------------------------------------
+    # Site Topology & Commercial Arrangement
+    # ------------------------------------------------------------------
+
+    def update_site_config(
+        self,
+        customer_id: str,
+        commercial_arrangement: str | None = None,
+        export_limit_kw: float | None = None,
+        load_kw: float | None = None,
+        dispatch: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Update site commercial-arrangement and topology metadata."""
+        body: dict[str, Any] = {
+            "action": "update_site",
+            "customer_id": customer_id,
+        }
+        if commercial_arrangement is not None:
+            body["commercial_arrangement"] = commercial_arrangement
+        if export_limit_kw is not None:
+            body["export_limit_kw"] = export_limit_kw
+        if load_kw is not None:
+            body["load_kw"] = load_kw
+        if dispatch is not None:
+            body["dispatch"] = dispatch
+        return self._post("site-config", body)

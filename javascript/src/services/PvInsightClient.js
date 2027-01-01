@@ -27,7 +27,7 @@ class PvInsightClient {
    * @param {string} [params.job_id=null] - Optional async job ID
    * @returns {Promise<Object>} Enriched detection with llm_analysis
    */
-  async analyze({ detection, top_n = 5, min_severity = 'minor', job_id = null }) {
+  async analyze({ detection, top_n = 5, min_severity = 'minor', job_id = null, user_query = null }) {
     validateRequired({ detection }, ['detection']);
     const payload = {
       detection,
@@ -36,6 +36,9 @@ class PvInsightClient {
     };
     if (job_id !== null && job_id !== undefined) {
       payload.job_id = job_id;
+    }
+    if (user_query !== null && user_query !== undefined) {
+      payload.user_query = user_query;
     }
     return this.client.post(`${this.endpoint}/analyze`, payload, {
       signRequest: !this.config.isEdge(),

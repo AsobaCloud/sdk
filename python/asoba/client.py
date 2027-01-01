@@ -6,6 +6,7 @@ import logging
 
 from .config import OnaConfig
 from .services import (
+    AIServicesClient,
     AnomalyClient,
     AssetIntelligenceClient,
     AuthClient,
@@ -123,6 +124,7 @@ class OnaClient:
         self._asset_intelligence = None
         self._solar_resource = None
         self._list_huawei_customers = None
+        self._ai_services = None
 
         logger.debug("OnaClient initialized")
 
@@ -286,3 +288,10 @@ class OnaClient:
         if self._list_huawei_customers is None:
             self._list_huawei_customers = ListHuaweiCustomersClient(self.config)
         return self._list_huawei_customers
+
+    @property
+    def ai_services(self) -> AIServicesClient:
+        """Operator-managed AI/ML service configuration client."""
+        if self._ai_services is None:
+            self._ai_services = AIServicesClient(self.config)
+        return self._ai_services

@@ -11,6 +11,7 @@ const DEFAULT_ENDPOINTS = {
   partnerApi:        'https://partner.api.asoba.co',
   terminal:          'https://api.asoba.co',
   pvinsight:         null,
+  aiServices:        null,
   // Internal / advanced
   forecasting:       null,
   dataIngestion:     null,
@@ -65,6 +66,7 @@ class Config {
       if (process.env.TRAINING_API_URL) envEndpoints.globalTraining = process.env.TRAINING_API_URL;
       if (process.env.GAP_DETECTION_URL) envEndpoints.gapDetection = process.env.GAP_DETECTION_URL;
       if (process.env.INTERPOLATION_URL) envEndpoints.interpolation = process.env.INTERPOLATION_URL;
+      if (process.env.AI_SERVICES_URL) envEndpoints.aiServices = process.env.AI_SERVICES_URL;
     }
 
     this.endpoints = {
